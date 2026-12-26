@@ -16,6 +16,11 @@ enum abstract RenderContextType(String) from String to String
 	var CANVAS = "canvas";
 
 	/**
+		Describes an HTML5 DOM render context
+	**/
+	var DOM = "dom";
+
+	/**
 		Describes an OpenGL render context
 	**/
 	var OPENGL = "opengl";
