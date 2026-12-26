@@ -525,6 +525,9 @@
 				<lib name="-lm" />
 				<lib name="-lEGL" />
 				<lib name="-lGLESv2" />
+				<!-- ES 3.0 entry points (glGenVertexArrays, glGenSamplers, ...) live in
+				     libGLESv3.so on Android; the ES2 stub does not export them. -->
+				<lib name="-lGLESv3" />
 				<lib name="-lOpenSLES" />
 
 			</section>

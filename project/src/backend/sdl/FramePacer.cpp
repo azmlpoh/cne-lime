@@ -935,9 +935,16 @@ namespace lime
 
 			if (GetThreadContext(mainThread, &ctx))
 			{
+				// CONTEXT is arch specific: x64 exposes Rip, 32-bit x86 exposes Eip.
+				#if defined(_WIN64)
+				const DWORD64 instrPtr = ctx.Rip;
+				#else
+				const DWORD64 instrPtr = (DWORD64) ctx.Eip;
+				#endif
+
 				MEMORY_BASIC_INFORMATION mbi;
 
-				if (VirtualQuery((LPCVOID)ctx.Rip, &mbi, sizeof(mbi)) && mbi.AllocationBase)
+				if (VirtualQuery((LPCVOID)(ULONG_PTR) instrPtr, &mbi, sizeof(mbi)) && mbi.AllocationBase)
 				{
 					wchar_t path[MAX_PATH];
 
@@ -961,7 +968,7 @@ namespace lime
 						{
 							char buf[192];
 
-							snprintf(buf, sizeof(buf), "[FramePacer] main thread blocked in %s+0x%llx (phase=%d)\n", narrow, (unsigned long long)(ctx.Rip - (DWORD64)mbi.AllocationBase), stallPhase.load());
+							snprintf(buf, sizeof(buf), "[FramePacer] main thread blocked in %s+0x%llx (phase=%d)\n", narrow, (unsigned long long)(instrPtr - (DWORD64)mbi.AllocationBase), stallPhase.load());
 							GateLogRaw(buf);
 						}
 					}
