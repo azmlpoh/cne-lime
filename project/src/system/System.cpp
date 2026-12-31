@@ -210,7 +210,8 @@ namespace lime
 			case APPLICATION_EXTERNAL_STORAGE:
 			{
 #ifdef ANDROID
-				result = SDL_GetAndroidExternalStoragePath();
+				const char *externalPath = SDL_GetAndroidExternalStoragePath();
+				if (externalPath != nullptr) result = SDL_strdup(externalPath);
 				break;
 #endif
 			}
