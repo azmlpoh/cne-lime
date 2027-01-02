@@ -10,7 +10,9 @@
 
 #ifdef LIME_IMGUI
 #include "imgui.h"
+#if !defined(ANDROID) && !defined(IPHONE) && !defined(APPLETV)
 #include "imgui_impl_opengl2.h"
+#endif
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_internal.h"
@@ -42,10 +44,13 @@ namespace lime
 	static bool firstWindow = true;
 
 #ifdef LIME_IMGUI
+#if !defined(ANDROID) && !defined(IPHONE) && !defined(APPLETV)
 	bool imguiUseOpenGL2 = false;
+#endif
 
 	static void imguiRenderDrawData()
 	{
+#if !defined(ANDROID) && !defined(IPHONE) && !defined(APPLETV)
 		if (imguiUseOpenGL2)
 		{
 			// The OpenGL2 backend does not unbind shaders or buffers itself
@@ -83,6 +88,7 @@ namespace lime
 			if (glBindBuffer) glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, elementBuffer);
 		}
 		else
+#endif
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 	}
 #endif
@@ -372,6 +378,11 @@ namespace lime
 				io.ConfigErrorRecoveryEnableAssert = false;
 
 				ImGui_ImplSDL3_InitForOpenGL(sdlWindow, context);
+#if defined(ANDROID) || defined(IPHONE) || defined(APPLETV)
+				// Embedded GL only accepts ES shaders, so the desktop GLSL 150 string
+				// fails to compile there and trips imgui's assert on the first frame.
+				ImGui_ImplOpenGL3_Init("#version 300 es");
+#else
 				if (lastGLContextReq.major <= 2)
 				{
 					imguiUseOpenGL2 = true;
@@ -379,15 +390,10 @@ namespace lime
 				}
 				else
 				{
-#if defined(ANDROID) || defined(IPHONE) || defined(APPLETV)
-					// Embedded GL only accepts ES shaders, so the desktop GLSL 150 string
-					// fails to compile there and trips imgui's assert on the first frame.
-					ImGui_ImplOpenGL3_Init("#version 300 es");
-#else
 					bool hasGLSL150 = lastGLContextReq.major > 3 || (lastGLContextReq.major == 3 && lastGLContextReq.minor >= 2);
 					ImGui_ImplOpenGL3_Init(hasGLSL150 ? "#version 150" : "#version 130");
-#endif
 				}
+#endif
 			}
 #endif
 
@@ -449,8 +455,11 @@ namespace lime
 #if LIME_IMGUI
 		if (isPrimary)
 		{
+#if !defined(ANDROID) && !defined(IPHONE) && !defined(APPLETV)
 			if (imguiUseOpenGL2) ImGui_ImplOpenGL2_Shutdown();
-			else ImGui_ImplOpenGL3_Shutdown();
+			else
+#endif
+			ImGui_ImplOpenGL3_Shutdown();
 
 			ImGui_ImplSDL3_Shutdown();
 			ImGui::DestroyContext();
