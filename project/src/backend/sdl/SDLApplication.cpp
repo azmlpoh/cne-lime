@@ -12,7 +12,9 @@
 
 #ifdef LIME_IMGUI
 #include "imgui.h"
+#if !defined(ANDROID) && !defined(IPHONE) && !defined(APPLETV)
 #include "imgui_impl_opengl2.h"
+#endif
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_sdl3.h"
 #endif
@@ -29,14 +31,19 @@ namespace lime
 	}
 
 #if LIME_IMGUI
+#if !defined(ANDROID) && !defined(IPHONE) && !defined(APPLETV)
 	extern bool imguiUseOpenGL2;
+#endif
 
 	inline void imguiNewFrame()
 	{
 		if (!ImGui::GetCurrentContext()) return;
 
+#if !defined(ANDROID) && !defined(IPHONE) && !defined(APPLETV)
 		if (imguiUseOpenGL2) ImGui_ImplOpenGL2_NewFrame();
-		else ImGui_ImplOpenGL3_NewFrame();
+		else
+#endif
+		ImGui_ImplOpenGL3_NewFrame();
 
 		ImGuiIO &io = ImGui::GetIO();
 		(void)io;
